@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swish tournaments near me</title>
+<style>
+  :root{
+    --bg:#faf7f2; --ink:#1b1a18; --muted:#6b645c; --line:#e2dbd1;
+    --accent:#c8552b; --accent-ink:#fff; --chip:#f1ebe2; --card:#fffdf9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:18px 16px 10px;border-bottom:1px solid var(--line);background:var(--bg);
+    position:sticky;top:0;z-index:10}
+  h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .sub a{color:var(--muted)}
+  .controls{padding:12px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
+  button.chip{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);
+    padding:7px 11px;font-size:13px;border-radius:0;cursor:pointer}
+  button.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  input[type=search]{flex:1;min-width:140px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:0;background:#fff;font-size:14px}
+  select{padding:9px 8px;border:1px solid var(--line);border-radius:0;background:#fff;font-size:13px}
+  .cta{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);padding:9px 12px;
+    font-size:13px;border-radius:0;cursor:pointer;text-decoration:none;display:inline-block}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 12px;font-size:13px;
+    border-radius:0;cursor:pointer;text-decoration:none;display:inline-block}
+  main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
+  .count{color:var(--muted);font-size:13px;margin:4px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);padding:12px 13px;margin-bottom:8px}
+  .card-head{display:flex;gap:10px;align-items:baseline}
+  .dist{font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;color:var(--accent);white-space:nowrap}
+  .date{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .title{font-weight:600;font-size:15.5px;margin:6px 0 3px;letter-spacing:-.005em}
+  .title a{color:inherit;text-decoration:none}
+  .meta{font-size:13px;color:var(--muted)}
+  .pill{display:inline-block;border:1px solid var(--line);padding:1px 6px;font-size:11px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:10px}
+  .price{font-size:14px;font-weight:600}
+  .empty{padding:28px 4px;color:var(--muted)}
+  footer{padding:0 16px 30px;max-width:760px;margin:0 auto;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tournaments near me</h1>
+  <div class="sub">Swish public listings, distance sorted. <span id="origin-note"></span></div>
+</header>
+
+<div class="controls">
+  <div class="row">
+    <span class="lab">Within</span>
+    <button class="chip" data-radius="15">15 mi</button>
+    <button class="chip" data-radius="30">30 mi</button>
+    <button class="chip" data-radius="60">60 mi</button>
+    <button class="chip" data-radius="150">150 mi</button>
+    <button class="chip" data-radius="0">Anywhere</button>
+  </div>
+  <div class="row">
+    <span class="lab">When</span>
+    <button class="chip" data-window="30">30 days</button>
+    <button class="chip" data-window="90">90 days</button>
+    <button class="chip" data-window="0">All</button>
+    <span class="lab" style="margin-left:6px">Sort</span>
+    <select id="sort">
+      <option value="dist">Distance</option>
+      <option value="date">Date</option>
+      <option value="price">Price</option>
+    </select>
+  </div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Search title or city">
+    <button class="ghost" id="locate">Use my location</button>
+  </div>
+</div>
+
+<main>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+</main>
+<footer>
+  Read-only view of public Swish tournament listings. Registration and payment stay on
+  swishtournaments.com. <span id="gen"></span>
+</footer>
+
+<script>
+const HOME = {lat: 43.09769, lon: -77.42110, label: "home (Fairport)"};
+const state = {
+  radius: 60, window: 90, sort: "dist", q: "",
+  origin: JSON.parse(localStorage.getItem("swishOrigin") || "null") || {lat: HOME.lat, lon: HOME.lon, label: HOME.label}
+};
+const fmtDist = m => m < 1609*0.3 ? (Math.round(m/160.934)/10) + " mi" : Math.round(m/1609.34) + " mi";
+const haversine = (a,b,c,d) => {
+  const R=6371000, toRad=x=>x*Math.PI/180;
+  const dp=toRad(c-a), dl=toRad(d-b);
+  const x=Math.sin(dp/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dl/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+};
+const todayISO = () => new Date().toISOString().slice(0,10);
+let EVENTS = [];
+
+function apply(){
+  const today = todayISO();
+  let cutoff = null;
+  if (state.window) { const d = new Date(); d.setDate(d.getDate()+state.window); cutoff = d.toISOString().slice(0,10); }
+  let rows = EVENTS.map(e => ({...e, dist: haversine(state.origin.lat, state.origin.lon, e.lat, e.lon)}))
+    .filter(e => e.end && e.end >= today)
+    .filter(e => !state.radius || e.dist <= state.radius*1609.34)
+    .filter(e => !cutoff || e.start <= cutoff)
+    .filter(e => {
+      if (!state.q) return true;
+      const t = (e.title+" "+e.city+" "+e.state).toLowerCase();
+      return t.includes(state.q);
+    });
+  rows.sort((a,b) => state.sort==="date" ? (a.start||"").localeCompare(b.start||"")
+                    : state.sort==="price" ? (a.price??1e9)-(b.price??1e9)
+                    : a.dist-b.dist);
+  document.getElementById("count").textContent =
+    rows.length + (rows.length===1?" tournament":" tournaments") +
+    (state.radius ? " within " + state.radius + " miles" : "") +
+    (state.window ? " in the next " + state.window + " days" : "");
+  document.getElementById("origin-note").textContent = "From " + state.origin.label;
+  const list = document.getElementById("list");
+  if (!rows.length) { list.innerHTML = '<div class="empty">Nothing matches. Widen the radius or the date window.</div>'; return; }
+  list.innerHTML = rows.map(e => `
+    <article class="card">
+      <div class="card-head">
+        <span class="dist">${fmtDist(e.dist)}</span>
+        <span class="date">${e.dateText || ""}</span>
+      </div>
+      <div class="title"><a href="${e.url}" target="_blank" rel="noopener">${e.title}</a></div>
+      <div class="meta">${[e.city,e.state].filter(Boolean).join(", ")}${e.players ? " · " + e.players : ""}</div>
+      <div class="foot">
+        <span class="price">${e.price==null ? "Price not listed" : (e.priceMax && e.priceMax!==e.price ? "$"+e.price+"–$"+e.priceMax : "$"+e.price)}</span>
+        <a class="cta" href="${e.url}" target="_blank" rel="noopener">Open on Swish</a>
+      </div>
+    </article>`).join("");
+}
+
+function bindChips(attr, key, def){
+  document.querySelectorAll(`[data-${attr}]`).forEach(btn => {
+    btn.setAttribute("aria-pressed", String(+btn.dataset[attr] === state[key]));
+    btn.onclick = () => {
+      state[key] = +btn.dataset[attr];
+      document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[attr]===state[key])));
+      apply();
+    };
+  });
+}
+document.getElementById("sort").onchange = e => { state.sort = e.target.value; apply(); };
+document.getElementById("q").oninput = e => { state.q = e.target.value.trim().toLowerCase(); apply(); };
+document.getElementById("locate").onclick = () => {
+  if (!navigator.geolocation) return alert("No geolocation in this browser.");
+  navigator.geolocation.getCurrentPosition(p => {
+    state.origin = {lat: p.coords.latitude, lon: p.coords.longitude, label: "your location"};
+    localStorage.setItem("swishOrigin", JSON.stringify(state.origin));
+    apply();
+  }, () => alert("Location blocked. Staying on your home address."));
+};
+
+fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => {
+  EVENTS = d.events.filter(e => e.start && e.lat);
+  document.getElementById("gen").textContent = "Data pulled " + d.generated.slice(0,10);
+  bindChips("radius","radius"); bindChips("window","window");
+  apply();
+}).catch(err => {
+  document.getElementById("list").innerHTML = '<div class="empty">Could not load data.json: ' + err + '</div>';
+});
+</script>
+</body>
+</html>
