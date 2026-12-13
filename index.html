@@ -60,6 +60,7 @@
     <button class="chip" data-radius="30">30 mi</button>
     <button class="chip" data-radius="60">60 mi</button>
     <button class="chip" data-radius="150">150 mi</button>
+      <button class="chip" data-radius="250">250 mi</button>
     <button class="chip" data-radius="0">Anywhere</button>
   </div>
   <div class="row">
@@ -92,7 +93,7 @@
 <script>
 const HOME = {lat: 43.09769, lon: -77.42110, label: "home (Fairport)"};
 const state = {
-  radius: 60, window: 90, sort: "dist", q: "",
+  radius: 250, window: 180, sort: "dist", q: "",
   origin: JSON.parse(localStorage.getItem("swishOrigin") || "null") || {lat: HOME.lat, lon: HOME.lon, label: HOME.label}
 };
 const fmtDist = m => m < 1609*0.3 ? (Math.round(m/160.934)/10) + " mi" : Math.round(m/1609.34) + " mi";
