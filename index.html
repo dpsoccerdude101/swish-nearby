@@ -46,6 +46,8 @@
   .empty{padding:28px 4px;color:var(--muted)}
   footer{padding:0 16px 30px;max-width:760px;margin:0 auto;color:var(--muted);font-size:12px}
 
+  .src{display:inline-block;margin-left:8px;padding:1px 5px;border:1px solid var(--line);
+    font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7b8794;vertical-align:1px}
   .beyond{border-top:1px solid var(--line);margin-top:34px;padding-top:18px}
   .beyond h2{margin:0 0 6px}
   .beyond ul{list-style:none;padding:0;margin:14px 0 0}
@@ -57,7 +59,7 @@
 <body>
 <header>
   <h1>Tournaments near me</h1>
-  <div class="sub">Swish public listings, distance sorted. <span id="origin-note"></span></div>
+  <div class="sub">Swish public listings plus The Pickleball Index, distance sorted. <span id="origin-note"></span></div>
 </header>
 
 <div class="controls">
@@ -106,7 +108,7 @@
 </section>
 
 <footer>
-  Read-only view of public Swish tournament listings. Registration and payment stay on
+  Two public sources: swishtournaments.com listings, and pickleballindex.com event pages (tagged index). Registration and payment stay on
   swishtournaments.com. <span id="gen"></span>
 </footer>
 
@@ -156,10 +158,10 @@ function apply(){
         <span class="date">${e.dateText || ""}</span>
       </div>
       <div class="title"><a href="${e.url}" target="_blank" rel="noopener">${e.title}</a></div>
-      <div class="meta">${[e.city,e.state].filter(Boolean).join(", ")}${e.players ? " · " + e.players : ""}</div>
+      <div class="meta">${[e.city,e.state].filter(Boolean).join(", ")}${e.players ? " · " + e.players : ""}<span class="src">${e.src === "pbi" ? "index" : "swish"}</span></div>
       <div class="foot">
         <span class="price">${e.price==null ? "Price not listed" : (e.priceMax && e.priceMax!==e.price ? "$"+e.price+"–$"+e.priceMax : "$"+e.price)}</span>
-        <a class="cta" href="${e.url}" target="_blank" rel="noopener">Open on Swish</a>
+        <a class="cta" href="${e.url}" target="_blank" rel="noopener">${e.src === "pbi" ? "Event page" : "Open on Swish"}</a>
       </div>
     </article>`).join("");
 }
