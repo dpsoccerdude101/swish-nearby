@@ -45,6 +45,13 @@
   .price{font-size:14px;font-weight:600}
   .empty{padding:28px 4px;color:var(--muted)}
   footer{padding:0 16px 30px;max-width:760px;margin:0 auto;color:var(--muted);font-size:12px}
+
+  .beyond{border-top:1px solid var(--line);margin-top:34px;padding-top:18px}
+  .beyond h2{margin:0 0 6px}
+  .beyond ul{list-style:none;padding:0;margin:14px 0 0}
+  .beyond li{border-bottom:1px solid var(--line2,#eef1f4);padding:10px 0;margin:0}
+  .beyond a{color:var(--accent);text-decoration:none;font-weight:650;font-size:14px}
+  .beyond li span{display:block;color:var(--ink2,#5b6672);font-size:12.5px;line-height:1.45;margin-top:3px}
 </style>
 </head>
 <body>
@@ -85,6 +92,19 @@
   <div class="count" id="count"></div>
   <div id="list"></div>
 </main>
+
+<section class="beyond">
+  <h2>Not on Swish</h2>
+  <p class="sub">Swish's public feed only lists events Swish hosts. Most tournaments within two hours of you are listed on these instead. Links only, not scraped, so check each one.</p>
+  <ul>
+    <li><a href="https://pickleballtournaments.com/tournaments" target="_blank" rel="noopener">pickleballtournaments.com</a><span>the big one. Syracuse, Buffalo, Rochester and the Valenti events all live here.</span></li>
+    <li><a href="https://pickleballbrackets.com/pts.aspx" target="_blank" rel="noopener">pickleballbrackets.com</a><span>older platform, still used for a lot of club and charity events.</span></li>
+    <li><a href="https://courtreserve.com/players/courts/us/new-york/syracuse/erie-canal-pickleball-center" target="_blank" rel="noopener">Erie Canal Pickleball Center, Syracuse</a><span>9 indoor courts, 65 mi. Open play and events run through CourtReserve.</span></li>
+    <li><a href="https://courtreserve.com/players/courts/us/new-york/rochester/roc-city-pickleball" target="_blank" rel="noopener">ROC City Pickleball</a><span>Rochester, nearest indoor club with its own event calendar.</span></li>
+  </ul>
+  <p class="sub" style="margin-top:10px">Hand-checked 13 Dec 2026.</p>
+</section>
+
 <footer>
   Read-only view of public Swish tournament listings. Registration and payment stay on
   swishtournaments.com. <span id="gen"></span>
